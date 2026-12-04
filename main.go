@@ -4,15 +4,22 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"strconv"
+
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
 func main() {
-	http.HandleFunc("/", homeHandler)
-	http.HandleFunc("/healthz", healthHandler)
-	http.HandleFunc("/prime", primeHandler)
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /{$}", homeHandler)
+	mux.HandleFunc("GET /healthz", healthHandler)
+	mux.HandleFunc("GET /prime", primeHandler)
+	mux.Handle("GET /metrics", promhttp.Handler())
 
 	apiKey := os.Getenv("API_KEY")
 	if apiKey == "" {
@@ -26,7 +33,7 @@ func main() {
 		port = "8080"
 	}
 
-	log.Fatal(http.ListenAndServe(":"+port, nil))
+	log.Fatal(http.ListenAndServe(":"+port, instrument(mux)))
 }
 
 type ErrorResponse struct {
