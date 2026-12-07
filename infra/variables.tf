@@ -1,7 +1,7 @@
 variable "image" {
   description = "app image tagged with a full commit sha"
   type        = string
-  default     = "ghcr.io/qairatuly312/inf345-go-project:7e5117aab357cadab385f56475f7a562b3bfd354"
+  default     = "ghcr.io/qairatuly312/inf345-go-project:40af5498fe663a516c4fdc76628f15da1afa1a13"
 }
 
 variable "internal_port" {
