@@ -6,3 +6,4 @@
 *.tfvars
 *.tfplan
 .DS_Store
+install.yaml
