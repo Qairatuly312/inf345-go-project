@@ -1,8 +1,3 @@
-# Optional, and not marked: test your k8s/ in a real cluster on every pull request.
-# Copy to .github/workflows/k8s.yml in YOUR project and fill the four ____ blanks.
-# It does what the M4 marker does first: a throwaway kind cluster on GitHub's machine,
-# the Secret created with a random value, a server-side dry run, apply, wait for the
-# rollout, and /healthz through your Service. The last step runs the marker itself.
 name: Kubernetes
 
 on:
@@ -26,15 +21,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      DEPLOYMENT: isprime        # 1. metadata.name of your Deployment
-      SERVICE: isprime           # 2. metadata.name of your Service
-      SERVICE_PORT: "80"    # 3. the Service's own port (port:, not targetPort:)
-      SECRET_KEY: API_KEY        # 4. the key your Deployment reads from app-secret
+      DEPLOYMENT: isprime
+      SERVICE: isprime
+      SERVICE_PORT: "80"
+      SECRET_KEY: API_KEY
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-          fetch-depth: 0      # the marker reads the whole history
+          fetch-depth: 0
 
       - name: Install kind and kubectl - pinned versions, checksums checked
         env:
@@ -76,14 +71,3 @@ jobs:
           kubectl describe pods || true
           kubectl get events --sort-by=.lastTimestamp || true
           kubectl logs "deployment/${DEPLOYMENT}" --all-containers --tail=50 || true
-
-      # The M4 marker, on the same cluster: the freeze test and the random PORT too.
-      # It adds a few minutes. Delete these three steps if you do not want them.
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.14"
-      - run: python -m pip install --quiet pyyaml==6.0.3
-      - name: Run the M4 marker
-        run: |
-          curl -fsSLO https://raw.githubusercontent.com/inf345/inf345-week9-lab/main/mark_m4.py
-          python mark_m4.py --path . --kind-cluster ci
